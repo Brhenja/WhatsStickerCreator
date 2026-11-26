@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Sticker Creator</string>
+    <string name="stage_notice">Versión 0.1.0: estructura inicial. Todavía no crea stickers.</string>
+</resources>
