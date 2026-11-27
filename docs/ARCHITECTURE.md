@@ -2,7 +2,7 @@
 
 | Módulo | Estado | Función |
 | --- | --- | --- |
-| `:app` | etapa 1 | Interfaz con Views clásicas |
+| `:app` | etapa 2 | Interfaz con Views clásicas, importación y proyectos |
 | `:engine` | etapa 1 | Motor sin interfaz; hoy analiza y valida WebP |
 | `:whatsapp` | etapa 3 | ContentProvider e intent oficiales |
 | `:whatsapp-link` | etapas 6-7 | Cliente no oficial (whatsmeow vía gomobile), aislado |
@@ -10,6 +10,8 @@
 Los módulos se agregan cuando tienen código real.
 
 ## Decisiones
+- Proyectos: carpeta con copia del original (máx. 200 MB) y `project.properties`; sin base de datos.
+- Importación con el selector del sistema, sin permisos.
 - Android 8 (API 26) como mínimo.
 - libwebp, libopus y libogg mediante JNI en C; sin Rust salvo que una medición lo justifique.
 - Fondo: borrado manual por color y pincel.

@@ -1,4 +1,28 @@
 <resources>
     <string name="app_name">Sticker Creator</string>
-    <string name="stage_notice">Versión 0.1.0: estructura inicial. Todavía no crea stickers.</string>
+    <string name="create_static">Crear sticker estático</string>
+    <string name="create_animated">Crear sticker animado</string>
+    <string name="create_audio">Crear sticker con audio</string>
+    <string name="projects">Proyectos guardados</string>
+    <string name="settings">Configuración</string>
+    <string name="type_static">Estático</string>
+    <string name="type_animated">Animado</string>
+    <string name="type_audio">Con audio</string>
+    <string name="unnamed">Sin nombre</string>
+    <string name="no_projects">Todavía no hay proyectos.</string>
+    <string name="preview">Vista previa</string>
+    <string name="no_preview">No se pudo mostrar la vista previa.</string>
+    <string name="editor_pending">El archivo quedó guardado. La edición y exportación todavía no están disponibles.</string>
+    <string name="delete">Borrar</string>
+    <string name="delete_all">Borrar todos los proyectos</string>
+    <string name="confirm_delete">¿Borrar este proyecto?</string>
+    <string name="confirm_delete_all">¿Borrar todos los proyectos? No se puede deshacer.</string>
+    <string name="project_details">%1$s · %2$s</string>
+    <string name="storage_used">Espacio usado por proyectos: %1$s</string>
+    <string name="privacy">Los archivos se procesan en este dispositivo. Sin telemetría. Esta versión no usa Internet.</string>
+    <string name="version">Versión %1$s</string>
+    <string name="error_import">No se pudo importar el archivo.</string>
+    <string name="error_format">Formato no compatible.</string>
+    <string name="error_too_large">El archivo supera los 200 MB.</string>
+    <string name="error_no_picker">No hay un selector de archivos disponible.</string>
 </resources>

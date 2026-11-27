@@ -21,7 +21,7 @@ jobs:
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
       - name: Verificar
-        run: bash gradlew :engine:testDebugUnitTest lintDebug
+        run: bash gradlew testDebugUnitTest lintDebug
       - name: Compilar Debug
         run: bash gradlew :app:assembleDebug
       - uses: actions/upload-artifact@v4

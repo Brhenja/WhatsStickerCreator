@@ -28,7 +28,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: bash gradlew :engine:testReleaseUnitTest lintRelease :app:assembleRelease
+        run: bash gradlew testReleaseUnitTest lintRelease :app:assembleRelease
       - name: Borrar clave
         if: always()
         run: rm -f "$RUNNER_TEMP/release.keystore"
