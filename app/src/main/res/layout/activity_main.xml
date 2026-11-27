@@ -44,6 +44,13 @@
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:id="@+id/packs"
+        android:text="@string/packs"
+        android:textAllCaps="false"
+        android:minHeight="56dp" />
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
         android:id="@+id/projects"
         android:text="@string/projects"
         android:minHeight="56dp"

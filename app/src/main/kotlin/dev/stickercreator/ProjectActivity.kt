@@ -14,12 +14,14 @@ import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
 import dev.stickercreator.projects.Project
+import dev.stickercreator.projects.StickerType
+import java.io.File
 
 class ProjectActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_project)
-        val id = intent.getStringExtra(EXTRA_ID).orEmpty()
+        val id = intent.getStringExtra(EXTRA_PROJECT_ID).orEmpty()
         val app = applicationContext
         val delete = findViewById<View>(R.id.delete)
         delete.setOnClickListener { confirmDelete(id) }
@@ -40,11 +42,36 @@ class ProjectActivity : Activity() {
             getString(project.type.label),
             Formatter.formatShortFileSize(this, project.source.length()),
         )
+        setUpEditor(project)
         val image = findViewById<ImageView>(R.id.preview)
         if (preview == null) {
             findViewById<TextView>(R.id.no_preview).visibility = View.VISIBLE
         } else {
             image.setImageBitmap(preview)
+        }
+    }
+
+    private fun setUpEditor(project: Project) {
+        val target = when (project.type) {
+            StickerType.STATIC -> StaticEditorActivity::class.java
+            StickerType.ANIMATED -> AnimatedEditorActivity::class.java
+            StickerType.AUDIO -> null
+        }
+        val edit = findViewById<View>(R.id.edit)
+        if (target == null) {
+            findViewById<View>(R.id.audio_pending).visibility = View.VISIBLE
+            return
+        }
+        edit.visibility = View.VISIBLE
+        edit.setOnClickListener {
+            startActivity(Intent(this, target).putExtra(EXTRA_PROJECT_ID, project.id))
+        }
+        val exported = File(project.source.parentFile, STICKER_FILE)
+        val last = findViewById<View>(R.id.last_sticker)
+        // El archivo puede aparecer después, al volver del editor.
+        last.visibility = View.VISIBLE
+        last.setOnClickListener {
+            if (exported.isFile) showResult(this, exported.readBytes()) else toast(R.string.not_exported)
         }
     }
 
@@ -106,10 +133,9 @@ class ProjectActivity : Activity() {
     }
 
     companion object {
-        private const val EXTRA_ID = "project_id"
         private const val PREVIEW_SIDE = 512
 
         fun intent(context: Context, id: String): Intent =
-            Intent(context, ProjectActivity::class.java).putExtra(EXTRA_ID, id)
+            Intent(context, ProjectActivity::class.java).putExtra(EXTRA_PROJECT_ID, id)
     }
 }

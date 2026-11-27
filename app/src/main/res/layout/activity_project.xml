@@ -35,15 +35,29 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/editor_pending"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp" />
+        android:id="@+id/audio_pending"
+        android:text="@string/audio_pending"
+        android:visibility="gone"
+        android:paddingTop="12dp" />
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/edit"
+        android:text="@string/edit"
+        android:textAllCaps="false"
+        android:visibility="gone" />
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/last_sticker"
+        android:text="@string/last_sticker"
+        android:textAllCaps="false"
+        android:visibility="gone" />
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/delete"
         android:text="@string/delete"
-        android:minHeight="56dp"
         android:textAllCaps="false" />
 </LinearLayout>
 </FrameLayout>

@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "whatsapp-sticker-creator"
-include(":app", ":engine")
+include(":app", ":engine", ":whatsapp")

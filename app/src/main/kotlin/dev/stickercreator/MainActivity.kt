@@ -7,7 +7,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
 import android.view.View
-import android.widget.Toast
 import dev.stickercreator.projects.FileTooLargeException
 import dev.stickercreator.projects.StickerType
 
@@ -29,6 +28,9 @@ class MainActivity : Activity() {
         }
         findViewById<View>(R.id.projects).setOnClickListener {
             startActivity(Intent(this, ProjectsActivity::class.java))
+        }
+        findViewById<View>(R.id.packs).setOnClickListener {
+            startActivity(Intent(this, PacksActivity::class.java))
         }
         findViewById<View>(R.id.settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
@@ -112,8 +114,6 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.progress).visibility = if (busy) View.VISIBLE else View.INVISIBLE
         createButtons.forEach { it.isEnabled = !busy }
     }
-
-    private fun toast(message: Int) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
 
     private companion object {
         var importing = false

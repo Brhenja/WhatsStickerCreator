@@ -2,9 +2,9 @@
 
 | Módulo | Estado | Función |
 | --- | --- | --- |
-| `:app` | etapa 2 | Interfaz con Views clásicas, importación y proyectos |
-| `:engine` | etapa 1 | Motor sin interfaz; hoy analiza y valida WebP |
-| `:whatsapp` | etapa 3 | ContentProvider e intent oficiales |
+| `:app` | etapas 2-5 | Interfaz, editores, importación y proyectos |
+| `:engine` | etapas 1-5 | Validación y unión de WebP animado, presupuesto de tamaño, operaciones de píxeles |
+| `:whatsapp` | etapa 3 | Paquetes, ContentProvider e intent oficiales |
 | `:whatsapp-link` | etapas 6-7 | Cliente no oficial (whatsmeow vía gomobile), aislado |
 
 Los módulos se agregan cuando tienen código real.
@@ -13,9 +13,16 @@ Los módulos se agregan cuando tienen código real.
 - Proyectos: carpeta con copia del original (máx. 200 MB) y `project.properties`; sin base de datos.
 - Importación con el selector del sistema, sin permisos.
 - Android 8 (API 26) como mínimo.
-- libwebp, libopus y libogg mediante JNI en C; sin Rust salvo que una medición lo justifique.
+- WebP: codificador del sistema por cuadro y unión propia en Kotlin; no se incluye libwebp. libopus y libogg solo si se implementa el audio.
 - Fondo: borrado manual por color y pincel.
 - Sin telemetría. Internet solo para vincular y enviar stickers con audio.
+
+## Limitaciones de la versión 0.3.0
+- Video: cuadros con `MediaMetadataRetriever` (simple pero lento). GIF: `Movie` (obsoleto), máx. 20 MB.
+- Android 8 puede no previsualizar WebP animado.
+- La importación copia solo el WebP: no recupera audio. Animados fuera de norma se rechazan.
+- Todos los stickers se publican con el emoji 🙂.
+- Salir del editor estático descarta los cambios no exportados.
 
 ## Dependencias
 | Dependencia | Versión | Uso |
