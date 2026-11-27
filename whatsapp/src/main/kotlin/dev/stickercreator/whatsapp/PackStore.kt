@@ -16,6 +16,8 @@ data class Pack(
     val version: Int,
     val stickers: List<File>,
     val tray: File,
+    /** Emojis por nombre de archivo, separados por comas. */
+    val emojis: Map<String, String> = emptyMap(),
 ) {
     val ready: Boolean get() = stickers.size >= PackStore.MIN_STICKERS && tray.isFile
 }
@@ -50,6 +52,9 @@ class PackStore(private val root: File) {
                 version = props.getProperty("version").toInt(),
                 stickers = stickers,
                 tray = File(dir, TRAY),
+                emojis = stickers.mapNotNull { file ->
+                    props.getProperty("emoji." + file.name)?.let { file.name to it }
+                }.toMap(),
             )
         } catch (e: Exception) {
             null
@@ -67,7 +72,7 @@ class PackStore(private val root: File) {
         if (pack.stickers.size >= MAX_STICKERS) return AddResult.FULL
         val file = "s" + UUID.randomUUID().toString().replace("-", "") + ".webp"
         writeAtomic(File(File(root, id), file), webp)
-        save(id, pack.name, pack.publisher, pack.version + 1, pack.stickers.map { it.name } + file)
+        save(id, pack.name, pack.publisher, pack.version + 1, pack.stickers.map { it.name } + file, pack.emojis)
         return AddResult.ADDED
     }
 
@@ -77,8 +82,18 @@ class PackStore(private val root: File) {
         if (kept.size == pack.stickers.size) return
         // El icono se vuelve a generar a partir del primer sticker restante.
         if (pack.stickers.first().name == fileName) pack.tray.delete()
-        save(id, pack.name, pack.publisher, pack.version + 1, kept)
+        save(id, pack.name, pack.publisher, pack.version + 1, kept, pack.emojis - fileName)
         File(File(root, id), fileName).delete()
+    }
+
+    /** Hasta tres emojis separados por espacios o comas; vacío vuelve al predeterminado. */
+    fun setEmojis(id: String, fileName: String, text: String) {
+        val pack = get(id) ?: return
+        val names = pack.stickers.map { it.name }
+        if (fileName !in names) return
+        val value = text.split(' ', ',').filter { it.isNotBlank() && it.length <= 16 }.take(3).joinToString(",")
+        val emojis = if (value.isEmpty()) pack.emojis - fileName else pack.emojis + (fileName to value)
+        save(id, pack.name, pack.publisher, pack.version + 1, names, emojis)
     }
 
     fun setTray(id: String, png: ByteArray) {
@@ -89,12 +104,20 @@ class PackStore(private val root: File) {
 
     fun delete(id: String): Boolean = ID.matches(id) && File(root, id).deleteRecursively()
 
-    private fun save(id: String, name: String, publisher: String, version: Int, stickers: List<String>) {
+    private fun save(
+        id: String,
+        name: String,
+        publisher: String,
+        version: Int,
+        stickers: List<String>,
+        emojis: Map<String, String> = emptyMap(),
+    ) {
         val props = Properties()
         props.setProperty("name", name)
         props.setProperty("publisher", publisher)
         props.setProperty("version", version.toString())
         props.setProperty("stickers", stickers.joinToString(","))
+        emojis.forEach { (file, value) -> props.setProperty("emoji.$file", value) }
         val bytes = java.io.ByteArrayOutputStream().also { props.store(it, null) }.toByteArray()
         writeAtomic(File(File(root, id), META), bytes)
     }

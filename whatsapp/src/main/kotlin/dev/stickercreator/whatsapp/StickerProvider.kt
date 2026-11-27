@@ -35,8 +35,8 @@ class StickerProvider : ContentProvider() {
         STICKERS -> MatrixCursor(
             arrayOf("sticker_file_name", "sticker_emoji", "sticker_accessibility_text"),
         ).apply {
-            store().get(uri.lastPathSegment.orEmpty())?.stickers?.forEach {
-                addRow(arrayOf(it.name, "🙂", ""))
+            store().get(uri.lastPathSegment.orEmpty())?.let { pack ->
+                pack.stickers.forEach { addRow(arrayOf(it.name, pack.emojis[it.name] ?: "🙂", "")) }
             }
         }
         else -> throw IllegalArgumentException("URI desconocida: $uri")

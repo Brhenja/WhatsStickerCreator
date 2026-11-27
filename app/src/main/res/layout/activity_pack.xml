@@ -39,6 +39,7 @@
         android:text="@string/import_stickers"
         android:textAllCaps="false" />
     <Button
+        style="@style/Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/add_whatsapp"

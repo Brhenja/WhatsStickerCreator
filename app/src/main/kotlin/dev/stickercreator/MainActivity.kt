@@ -1,14 +1,13 @@
 package dev.stickercreator
 
 import android.app.Activity
-import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.provider.OpenableColumns
 import android.view.View
+import android.webkit.MimeTypeMap
 import dev.stickercreator.projects.FileTooLargeException
 import dev.stickercreator.projects.StickerType
+import java.io.File
 
 class MainActivity : Activity() {
     private val createButtons by lazy {
@@ -32,6 +31,9 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.packs).setOnClickListener {
             startActivity(Intent(this, PacksActivity::class.java))
         }
+        findViewById<View>(R.id.link).setOnClickListener {
+            startActivity(Intent(this, LinkActivity::class.java))
+        }
         findViewById<View>(R.id.settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
@@ -46,32 +48,19 @@ class MainActivity : Activity() {
         showBusy(importing)
     }
 
-    private fun mimeTypes(type: StickerType) = when (type) {
-        StickerType.STATIC -> arrayOf("image/png", "image/jpeg", "image/webp")
-        StickerType.ANIMATED, StickerType.AUDIO -> arrayOf("image/gif", "video/*")
-    }
-
-    /** Selector del sistema: no requiere permisos de almacenamiento. */
     private fun pickFile(type: StickerType) {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("*/*")
-            .putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes(type))
-        try {
-            startActivityForResult(intent, type.ordinal)
-        } catch (e: ActivityNotFoundException) {
-            toast(R.string.error_no_picker)
-        }
+        val types = if (type == StickerType.STATIC) BrowserActivity.IMAGES else BrowserActivity.ANIMATIONS
+        startActivityForResult(BrowserActivity.intent(this, types, false), type.ordinal)
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         val type = StickerType.values().getOrNull(requestCode) ?: return
-        val uri = data?.data ?: return
-        if (resultCode == RESULT_OK && !importing) importFile(type, uri)
+        val path = data?.getStringArrayExtra(BrowserActivity.EXTRA_PATHS)?.firstOrNull() ?: return
+        if (resultCode == RESULT_OK && !importing) importFile(type, File(path))
     }
 
-    private fun importFile(type: StickerType, uri: Uri) {
+    private fun importFile(type: StickerType, file: File) {
         importing = true
         showBusy(true)
         val app = applicationContext
@@ -79,22 +68,9 @@ class MainActivity : Activity() {
             var id: String? = null
             var error = R.string.error_import
             try {
-                val resolver = app.contentResolver
-                val mime = resolver.getType(uri).orEmpty()
-                val accepted = mimeTypes(type).any {
-                    if (it.endsWith("/*")) mime.startsWith(it.dropLast(1)) else mime == it
-                }
-                if (!accepted) {
-                    error = R.string.error_format
-                } else {
-                    val name = resolver
-                        .query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-                        ?.use { if (it.moveToFirst()) it.getString(0) else null }
-                        ?: app.getString(R.string.unnamed)
-                    resolver.openInputStream(uri)?.use {
-                        id = app.projectStore().create(type, name, mime, it).id
-                    }
-                }
+                val mime = MimeTypeMap.getSingleton()
+                    .getMimeTypeFromExtension(file.extension.lowercase()) ?: "video/*"
+                file.inputStream().use { id = app.projectStore().create(type, file.name, mime, it).id }
             } catch (e: FileTooLargeException) {
                 error = R.string.error_too_large
             } catch (e: Exception) {

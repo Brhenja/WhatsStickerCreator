@@ -12,8 +12,11 @@
 Actions > CI > última ejecución en verde > Artifacts > `sticker-creator-debug`.
 Es un zip con el APK; instalalo permitiendo "orígenes desconocidos".
 
-Cada ejecución firma Debug con una clave temporal distinta: para instalar una versión nueva
-puede que tengas que desinstalar la anterior.
+La clave Debug se guarda en la caché de GitHub Actions para poder actualizar sin desinstalar
+(la caché vence tras 7 días sin uso; en ese caso hay que desinstalar una vez).
+
+El paso "Compilar puente de WhatsApp" usa Go y el NDK del runner. En CI, si falla, el APK se
+compila igual **sin envío** y queda un aviso en la ejecución. En Release, el fallo detiene la compilación.
 
 ## Release firmado
 

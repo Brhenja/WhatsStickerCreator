@@ -6,12 +6,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Bundle
-import android.provider.DocumentsContract
 import android.view.View
 import android.view.ViewGroup
 import android.widget.BaseAdapter
+import android.widget.EditText
 import android.widget.GridView
 import android.widget.ImageView
 import android.widget.TextView
@@ -21,7 +20,6 @@ import dev.stickercreator.whatsapp.AddResult
 import dev.stickercreator.whatsapp.Pack
 import dev.stickercreator.whatsapp.PackStore
 import dev.stickercreator.whatsapp.WhatsApp
-import java.io.ByteArrayOutputStream
 import java.io.File
 
 class PackActivity : Activity() {
@@ -36,7 +34,7 @@ class PackActivity : Activity() {
         findViewById<View>(R.id.add_whatsapp).setOnClickListener { addToWhatsApp() }
         findViewById<View>(R.id.delete).setOnClickListener { confirmDelete() }
         findViewById<GridView>(R.id.grid).setOnItemClickListener { _, _, position, _ ->
-            pack?.stickers?.getOrNull(position)?.let { confirmRemove(it) }
+            pack?.stickers?.getOrNull(position)?.let { editSticker(it) }
         }
         load()
     }
@@ -83,17 +81,7 @@ class PackActivity : Activity() {
     }
 
     private fun pickStickers() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
-            .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType("image/webp")
-            .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
-            // Sugerencia: abrir en la carpeta de stickers de WhatsApp (el selector puede ignorarla).
-            .putExtra(DocumentsContract.EXTRA_INITIAL_URI, Uri.parse(WHATSAPP_STICKERS))
-        try {
-            startActivityForResult(intent, PICK)
-        } catch (e: ActivityNotFoundException) {
-            toast(R.string.error_no_picker)
-        }
+        startActivityForResult(BrowserActivity.intent(this, BrowserActivity.STICKERS, true), PICK)
     }
 
     private fun addToWhatsApp() {
@@ -113,17 +101,12 @@ class PackActivity : Activity() {
                 AlertDialog.Builder(this).setMessage(error).setPositiveButton(android.R.string.ok, null).show()
             }
         } else if (requestCode == PICK && resultCode == RESULT_OK && data != null) {
-            val clip = data.clipData
-            val uris = if (clip != null) {
-                (0 until clip.itemCount).map { clip.getItemAt(it).uri }
-            } else {
-                listOfNotNull(data.data)
-            }
-            importStickers(uris)
+            val paths = data.getStringArrayExtra(BrowserActivity.EXTRA_PATHS).orEmpty()
+            importStickers(paths.map { File(it) })
         }
     }
 
-    private fun importStickers(uris: List<Uri>) {
+    private fun importStickers(files: List<File>) {
         busy = true
         findViewById<View>(R.id.import_stickers).isEnabled = false
         findViewById<View>(R.id.add_whatsapp).isEnabled = false
@@ -131,9 +114,10 @@ class PackActivity : Activity() {
         val id = packId
         background({
             var added = 0
-            for (uri in uris) {
+            for (file in files) {
                 try {
-                    val data = read(app, uri) ?: continue
+                    if (file.length() > MAX_IMPORT) continue
+                    val data = file.readBytes()
                     val ready = normalize(data) ?: continue
                     val result = app.addToPack(id, ready)
                     if (result == AddResult.ADDED) added++
@@ -145,23 +129,10 @@ class PackActivity : Activity() {
             added
         }) { result ->
             busy = false
-            toast(getString(R.string.import_summary, result.getOrDefault(0), uris.size))
+            toast(getString(R.string.import_summary, result.getOrDefault(0), files.size))
             load()
         }
     }
-
-    private fun read(context: Context, uri: Uri): ByteArray? =
-        context.contentResolver.openInputStream(uri)?.use { input ->
-            val out = ByteArrayOutputStream()
-            val buffer = ByteArray(16 * 1024)
-            while (true) {
-                val count = input.read(buffer)
-                if (count < 0) break
-                out.write(buffer, 0, count)
-                if (out.size() > MAX_IMPORT) return null
-            }
-            out.toByteArray()
-        }
 
     /** Los válidos se copian sin tocar; los estáticos fuera de norma se vuelven a codificar. */
     private fun normalize(data: ByteArray): ByteArray? {
@@ -174,15 +145,24 @@ class PackActivity : Activity() {
         return Images.staticSticker(canvas)
     }
 
-    private fun confirmRemove(sticker: File) {
+    private fun editSticker(sticker: File) {
         if (busy) return
+        val input = EditText(this).apply {
+            setHint(R.string.emoji_hint)
+            setText(pack?.emojis?.get(sticker.name)?.replace(",", " ").orEmpty())
+        }
+        val app = applicationContext
+        val id = packId
         AlertDialog.Builder(this)
-            .setMessage(R.string.confirm_remove_sticker)
+            .setTitle(R.string.sticker_emojis)
+            .setView(input)
             .setNegativeButton(android.R.string.cancel, null)
-            .setPositiveButton(R.string.delete) { _, _ ->
-                val app = applicationContext
-                val id = packId
+            .setNeutralButton(R.string.delete) { _, _ ->
                 background({ app.packStore().removeSticker(id, sticker.name) }) { load() }
+            }
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val text = input.text.toString()
+                background({ app.packStore().setEmojis(id, sticker.name, text) }) { load() }
             }
             .show()
     }
@@ -206,9 +186,6 @@ class PackActivity : Activity() {
         private const val ADD = 2
         private const val THUMBNAIL = 192
         private const val MAX_IMPORT = 4 * 1024 * 1024
-        private const val WHATSAPP_STICKERS =
-            "content://com.android.externalstorage.documents/document/" +
-                "primary%3AAndroid%2Fmedia%2Fcom.whatsapp%2FWhatsApp%2FMedia%2FWhatsApp%20Stickers"
 
         fun intent(context: Context, id: String): Intent =
             Intent(context, PackActivity::class.java).putExtra(EXTRA_ID, id)

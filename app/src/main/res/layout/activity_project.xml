@@ -32,14 +32,8 @@
         android:id="@+id/no_preview"
         android:text="@string/no_preview"
         android:visibility="gone" />
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:id="@+id/audio_pending"
-        android:text="@string/audio_pending"
-        android:visibility="gone"
-        android:paddingTop="12dp" />
     <Button
+        style="@style/Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/edit"

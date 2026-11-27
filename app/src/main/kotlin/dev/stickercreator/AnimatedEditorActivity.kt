@@ -11,7 +11,6 @@ import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.Spinner
 import android.widget.TextView
-import dev.stickercreator.engine.AnimationEncoder
 import dev.stickercreator.projects.Project
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -96,18 +95,11 @@ class AnimatedEditorActivity : Activity() {
         val bar = findViewById<ProgressBar>(R.id.progress)
         setBusy(true)
         background({
-            FrameSource.open(project).use { source ->
-                val result = AnimationEncoder.encode(
-                    output,
-                    onProgress = { percent -> runOnUiThread { bar.progress = percent } },
-                ) { time, quality ->
-                    check(!cancelled.get()) { "Cancelado" }
-                    val sourceTime = from + (time * factor).toInt()
-                    Images.webp(source.frame(sourceTime.coerceAtMost(source.durationMs - 1)), quality)
-                } ?: throw IllegalStateException("No entra en 500 KB")
-                File(project.source.parentFile, STICKER_FILE).writeBytes(result.webp)
-                result.webp
+            val webp = encodeAnimation(project, from, output, factor, cancelled::get) { percent ->
+                runOnUiThread { bar.progress = percent }
             }
+            File(project.source.parentFile, STICKER_FILE).writeBytes(webp)
+            webp
         }) { result ->
             setBusy(false)
             result.onSuccess { showResult(this, it) }.onFailure { toast(R.string.error_export_animated) }

@@ -3,38 +3,82 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true">
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
 <LinearLayout
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="16dp">
     <TextView
+        style="@style/Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textSize="22sp"
-        android:paddingBottom="16dp" />
-    <Button
+        android:text="@string/app_name" />
+    <TextView
+        style="@style/Hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:text="@string/tagline"
+        android:paddingBottom="12dp" />
+    <LinearLayout
         android:id="@+id/create_static"
-        android:text="@string/create_static"
-        android:minHeight="56dp"
-        android:textAllCaps="false" />
-    <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/card"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <TextView
+        style="@style/CardTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/create_static" />
+        <TextView
+        style="@style/Hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/hint_static" />
+    </LinearLayout>
+    <LinearLayout
         android:id="@+id/create_animated"
-        android:text="@string/create_animated"
-        android:minHeight="56dp"
-        android:textAllCaps="false" />
-    <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/card"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <TextView
+        style="@style/CardTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/create_animated" />
+        <TextView
+        style="@style/Hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/hint_animated" />
+    </LinearLayout>
+    <LinearLayout
         android:id="@+id/create_audio"
-        android:text="@string/create_audio"
-        android:minHeight="56dp"
-        android:textAllCaps="false" />
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/card"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <TextView
+        style="@style/CardTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/create_audio" />
+        <TextView
+        style="@style/Hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/hint_audio" />
+    </LinearLayout>
     <ProgressBar
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -42,25 +86,26 @@
         android:layout_gravity="center_horizontal"
         android:visibility="invisible" />
     <Button
+        style="@style/Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/packs"
-        android:text="@string/packs"
-        android:textAllCaps="false"
-        android:minHeight="56dp" />
+        android:text="@string/packs" />
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/projects"
-        android:text="@string/projects"
-        android:minHeight="56dp"
-        android:textAllCaps="false" />
+        android:text="@string/projects" />
+    <Button
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:id="@+id/link"
+        android:text="@string/link_title" />
     <Button
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/settings"
-        android:text="@string/settings"
-        android:minHeight="56dp"
-        android:textAllCaps="false" />
+        android:text="@string/settings" />
 </LinearLayout>
+</ScrollView>
 </FrameLayout>

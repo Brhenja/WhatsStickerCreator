@@ -2,13 +2,13 @@
 
 App Android ligera para crear stickers estáticos, animados y con audio.
 
-## Estado: etapas 3 a 5 (en prueba)
+## Estado: v0.4 (en prueba)
 
 | Incluido | Pendiente |
 | --- | --- |
-| Stickers estáticos y animados, paquetes, importación de stickers WebP, envío de paquetes a WhatsApp | Stickers con audio y envío directo |
+| Estáticos, animados, paquetes, explorador propio, audio (Android 10+) y envío a tu número (cliente no oficial) | Verificación en dispositivos reales |
 
-La app todavía **no crea stickers**. No usa dependencias de ejecución externas (solo la biblioteca estándar de Kotlin).
+La parte Kotlin solo usa la biblioteca estándar; el envío con audio agrega código Go (ver [WhatsApp](docs/WHATSAPP.md)).
 
 ## Documentación
 

@@ -27,6 +27,9 @@ class PackStoreTest {
         val pack = store.get(id)!!
         assertTrue(pack.ready)
         assertEquals(4, pack.version)
+        val first = pack.stickers.first().name
+        store.setEmojis(id, first, "😀 🐱, 🎉 🙈")
+        assertEquals("😀,🐱,🎉", store.get(id)!!.emojis[first])
         store.removeSticker(id, pack.stickers.first().name)
         assertEquals(2, store.get(id)!!.stickers.size)
         assertTrue(!store.get(id)!!.tray.exists())

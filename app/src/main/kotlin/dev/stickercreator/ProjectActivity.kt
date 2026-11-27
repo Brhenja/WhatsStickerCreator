@@ -55,13 +55,9 @@ class ProjectActivity : Activity() {
         val target = when (project.type) {
             StickerType.STATIC -> StaticEditorActivity::class.java
             StickerType.ANIMATED -> AnimatedEditorActivity::class.java
-            StickerType.AUDIO -> null
+            StickerType.AUDIO -> AudioEditorActivity::class.java
         }
         val edit = findViewById<View>(R.id.edit)
-        if (target == null) {
-            findViewById<View>(R.id.audio_pending).visibility = View.VISIBLE
-            return
-        }
         edit.visibility = View.VISIBLE
         edit.setOnClickListener {
             startActivity(Intent(this, target).putExtra(EXTRA_PROJECT_ID, project.id))
@@ -71,7 +67,13 @@ class ProjectActivity : Activity() {
         // El archivo puede aparecer después, al volver del editor.
         last.visibility = View.VISIBLE
         last.setOnClickListener {
-            if (exported.isFile) showResult(this, exported.readBytes()) else toast(R.string.not_exported)
+            if (project.type == StickerType.AUDIO) {
+                showSoundResult(this, project.source.parentFile!!)
+            } else if (exported.isFile) {
+                showResult(this, exported.readBytes())
+            } else {
+                toast(R.string.not_exported)
+            }
         }
     }
 

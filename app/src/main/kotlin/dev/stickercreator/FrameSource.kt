@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Movie
 import android.media.MediaMetadataRetriever
 import android.os.Build
+import dev.stickercreator.engine.AnimationEncoder
 import dev.stickercreator.projects.Project
 import java.io.Closeable
 import java.io.IOException
@@ -84,4 +85,21 @@ private class GifSource(project: Project) : FrameSource {
     }
 
     override fun close() = Unit
+}
+
+/** Codifica el fragmento [fromMs, fromMs + outputMs * factor) como sticker animado. */
+fun encodeAnimation(
+    project: Project,
+    fromMs: Int,
+    outputMs: Int,
+    factor: Float,
+    cancelled: () -> Boolean,
+    progress: (Int) -> Unit,
+): ByteArray = FrameSource.open(project).use { source ->
+    val result = AnimationEncoder.encode(outputMs, onProgress = progress) { time, quality ->
+        check(!cancelled()) { "Cancelado" }
+        val sourceTime = fromMs + (time * factor).toInt()
+        Images.webp(source.frame(sourceTime.coerceAtMost(source.durationMs - 1)), quality)
+    } ?: throw IllegalStateException("No entra en 500 KB")
+    result.webp
 }
